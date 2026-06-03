@@ -1,0 +1,10 @@
+# Pastas de build e compilação do NetBeans/Tomcat
+build/
+nbproject/private/
+dist/
+target/
+*.war
+
+# Arquivos do Sistema Operacional
+.DS_Store
+Thumbs.db

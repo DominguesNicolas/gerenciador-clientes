@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Gerenciador de Clientes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', Arial, sans-serif; background: #f1f5f9; min-height: 100vh; }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, #1e3a5f, #2d6a9f);
+      color: #fff;
+      padding: 22px 40px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.2);
+    }
+    header .icon { font-size: 28px; }
+    header h1 { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+    header p  { font-size: 13px; opacity: .75; margin-top: 2px; }
+
+    /* TABS */
+    .tabs {
+      display: flex; gap: 4px;
+      background: #fff;
+      padding: 10px 40px 0;
+      border-bottom: 2px solid #e2e8f0;
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 10px 20px;
+      border: none; background: none;
+      font-family: inherit; font-size: 14px; font-weight: 500;
+      color: #64748b; cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      border-radius: 6px 6px 0 0;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .tab:hover { color: #1e3a5f; background: #f8fafc; }
+    .tab.active { color: #1e3a5f; border-bottom-color: #2d6a9f; font-weight: 700; }
+
+    /* CONTEÚDO */
+    .content { padding: 32px 40px; max-width: 900px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* CARD */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      padding: 28px 32px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 16px; font-weight: 700; color: #1e293b;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+
+    /* GRID DE CAMPOS */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid.col3 { grid-template-columns: 1fr 1fr 1fr; }
+    .full { grid-column: 1/-1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 12px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .5px; }
+    input, select {
+      padding: 10px 12px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-family: inherit; font-size: 14px; color: #1e293b;
+      background: #f8fafc;
+      transition: border .2s, box-shadow .2s;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #2d6a9f;
+      box-shadow: 0 0 0 3px rgba(45,106,159,.12);
+      background: #fff;
+    }
+    input[type="number"] { width: 160px; }
+
+    /* BOTÕES */
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 22px;
+      border: none; border-radius: 8px;
+      font-family: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all .2s; color: #fff;
+    }
+    .btn-green  { background: #16a34a; }  .btn-green:hover  { background: #15803d; }
+    .btn-blue   { background: #2563eb; }  .btn-blue:hover   { background: #1d4ed8; }
+    .btn-gray   { background: #64748b; }  .btn-gray:hover   { background: #475569; }
+    .btn-orange { background: #ea580c; }  .btn-orange:hover { background: #c2410c; }
+    .btn-red    { background: #dc2626; }  .btn-red:hover    { background: #b91c1c; }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    .form-footer {
+      margin-top: 24px; padding-top: 20px;
+      border-top: 1px solid #f1f5f9;
+      display: flex; gap: 10px;
+    }
+
+    /* TABELA */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead tr { background: #f8fafc; }
+    th {
+      padding: 12px 16px; text-align: left;
+      font-size: 11px; font-weight: 700; color: #64748b;
+      text-transform: uppercase; letter-spacing: .6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    td { padding: 13px 16px; color: #334155; border-bottom: 1px solid #f1f5f9; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    .badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 20px; font-size: 11px; font-weight: 700;
+    }
+    .badge-ativo   { background: #dcfce7; color: #16a34a; }
+    .badge-inativo { background: #fee2e2; color: #dc2626; }
+    .empty-table { text-align: center; padding: 40px; color: #94a3b8; font-size: 14px; }
+
+    /* PERFIL */
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+    .profile-field {
+      background: #f8fafc; border-radius: 8px; padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+    }
+    .profile-field .lbl { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .5px; }
+    .profile-field .val { font-size: 14px; color: #1e293b; font-weight: 500; margin-top: 3px; }
+    .profile-header {
+      display: flex; align-items: center; gap: 16px;
+      padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; margin-bottom: 4px;
+    }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, #2d6a9f, #1e3a5f);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 20px; font-weight: 700;
+    }
+    .profile-name { font-size: 18px; font-weight: 700; color: #1e293b; }
+    .profile-sub  { font-size: 13px; color: #64748b; margin-top: 2px; }
+
+    /* BUSCA PARA PREENCHIMENTO AUTOMÁTICO (aba Atualizar) */
+    .busca-id-box {
+      display: flex; gap: 10px; align-items: flex-end;
+      padding: 16px 18px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      margin-bottom: 24px;
+    }
+    .busca-id-box .field label { color: #1d4ed8; }
+    .busca-id-box .hint {
+      font-size: 12px; color: #3b82f6; margin-top: 6px; font-style: italic;
+    }
+
+    /* Indicador de campos preenchidos */
+    .campos-preenchidos-banner {
+      display: none;
+      align-items: center; gap: 8px;
+      background: #f0fdf4; border: 1.5px solid #86efac;
+      border-radius: 8px; padding: 10px 14px;
+      color: #16a34a; font-size: 13px; font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .campos-preenchidos-banner.visible { display: flex; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      padding: 14px 28px; border-radius: 10px;
+      font-size: 14px; font-weight: 600; color: #fff;
+      box-shadow: 0 6px 20px rgba(0,0,0,.2);
+      opacity: 0; transition: all .3s ease; z-index: 9999;
+      display: flex; align-items: center; gap: 8px;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    #toast.ok  { background: #16a34a; }
+    #toast.err { background: #dc2626; }
+
+    /* ERRO INLINE */
+    .erro-box {
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 8px; padding: 12px 16px;
+      color: #dc2626; font-size: 13px; margin-top: 14px;
+      display: none;
+    }
+    .erro-box.visible { display: block; }
+
+    @media(max-width:640px) {
+      .content { padding: 20px 16px; }
+      .tabs { padding: 10px 16px 0; }
+      .grid, .profile-grid { grid-template-columns: 1fr; }
+      .full { grid-column: 1; }
+      header { padding: 18px 20px; }
+      .busca-id-box { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="icon">👥</div>
+  <div>
+    <h1>Gerenciador de Clientes</h1>
+    <p>Sistema de gestão de cadastro</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('cadastrar', this)">➕ Cadastrar</button>
+  <button class="tab" onclick="showTab('listar', this); listar()">📋 Listar Todos</button>
+  <button class="tab" onclick="showTab('consultar', this)">🔍 Consultar por ID</button>
+  <button class="tab" onclick="showTab('atualizar', this)">✏️ Atualizar</button>
+  <button class="tab" onclick="showTab('deletar', this)">🗑️ Deletar</button>
+</div>
+
+<div class="content">
+
+  <!-- CADASTRAR -->
+  <div class="panel active" id="panel-cadastrar">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#16a34a"></span> Novo Cliente</div>
+      <div class="grid">
+        <div class="field full">
+          <label>Nome Completo *</label>
+          <input id="c-nome" placeholder="ex.: Maria Aparecida da Silva"/>
+        </div>
+        <div class="field">
+          <label>CPF *</label>
+          <input id="c-cpf" placeholder="000.000.000-00" maxlength="14"/>
+        </div>
+        <div class="field">
+          <label>Data de Nascimento *</label>
+          <input id="c-dtnasc" type="date"/>
+        </div>
+        <div class="field">
+          <label>E-mail</label>
+          <input id="c-email" type="email" placeholder="email@exemplo.com"/>
+        </div>
+        <div class="field">
+          <label>Telefone</label>
+          <input id="c-tel" placeholder="(11) 9 0000-0000"/>
+        </div>
+        <div class="field">
+          <label>Sexo</label>
+          <select id="c-sexo">
+            <option value="">Selecione</option>
+            <option>Masculino</option><option>Feminino</option>
+            <option>Outro</option><option>Prefiro não informar</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Estado Civil</label>
+          <select id="c-estcivil">
+            <option value="">Selecione</option>
+            <option>Solteiro(a)</option><option>Casado(a)</option>
+            <option>Divorciado(a)</option><option>Viúvo(a)</option>
+            <option>União estável</option><option>Separado(a)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="c-status">
+            <option value="Ativo">Ativo</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Endereço</label>
+          <input id="c-end" placeholder="Rua, número, bairro, cidade"/>
+        </div>
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-green" onclick="cadastrar()">✔ Salvar Cliente</button>
+      </div>
+      <div class="erro-box" id="err-cadastrar"></div>
+    </div>
+  </div>
+
+  <!-- LISTAR -->
+  <div class="panel" id="panel-listar">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#2563eb"></span> Clientes Cadastrados</div>
+      <button class="btn btn-blue" onclick="listar()" style="margin-bottom:20px">🔄 Atualizar Lista</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Nome</th><th>CPF</th>
+              <th>E-mail</th><th>Telefone</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSULTAR POR ID -->
+  <div class="panel" id="panel-consultar">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#7c3aed"></span> Consultar por ID</div>
+      <div style="display:flex;gap:10px;align-items:flex-end">
+        <div class="field">
+          <label>ID do Cliente</label>
+          <input id="b-id" type="number" placeholder="ex.: 1"/>
+        </div>
+        <button class="btn btn-blue" onclick="consultarById()">🔍 Buscar</button>
+      </div>
+      <div id="perfil-resultado"></div>
+      <div class="erro-box" id="err-consultar"></div>
+    </div>
+  </div>
+
+  <!-- ATUALIZAR -->
+  <div class="panel" id="panel-atualizar">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#ea580c"></span> Atualizar Cliente</div>
+
+      <!-- Busca por ID para pré-preenchimento -->
+      <div class="busca-id-box">
+        <div class="field">
+          <label>Buscar Cliente por ID</label>
+          <input id="a-busca-id" type="number" placeholder="ex.: 1"
+                 onkeydown="if(event.key==='Enter') buscarParaAtualizar()"/>
+          <span class="hint">Pressione Enter ou clique em Buscar para carregar os dados</span>
+        </div>
+        <button class="btn btn-gray" onclick="buscarParaAtualizar()" id="btn-buscar-atualizar">
+          🔍 Buscar
+        </button>
+      </div>
+
+      <!-- Banner de confirmação de preenchimento -->
+      <div class="campos-preenchidos-banner" id="banner-preenchido">
+        ✅ Dados carregados — edite os campos desejados e salve.
+      </div>
+
+      <!-- Campo ID oculto (usado no POST) -->
+      <input type="hidden" id="a-id"/>
+
+      <div class="grid">
+        <div class="field">
+          <label>Nome</label>
+          <input id="a-nome" placeholder="Nome completo"/>
+        </div>
+        <div class="field">
+          <label>E-mail</label>
+          <input id="a-email" type="email" placeholder="email@exemplo.com"/>
+        </div>
+        <div class="field">
+          <label>Telefone</label>
+          <input id="a-tel" placeholder="(11) 9 0000-0000"/>
+        </div>
+        <div class="field">
+          <label>Estado Civil</label>
+          <select id="a-estcivil">
+            <option value="">Selecione</option>
+            <option>Solteiro(a)</option><option>Casado(a)</option>
+            <option>Divorciado(a)</option><option>Viúvo(a)</option>
+            <option>União estável</option><option>Separado(a)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Endereço</label>
+          <input id="a-end" placeholder="Rua, número, bairro, cidade"/>
+        </div>
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-orange" id="btn-salvar-atualizar" onclick="atualizar()" disabled>
+          💾 Salvar Alterações
+        </button>
+        <button class="btn btn-gray" onclick="limparFormAtualizar()" style="background:#94a3b8">
+          ✖ Limpar
+        </button>
+      </div>
+      <div class="erro-box" id="err-atualizar"></div>
+    </div>
+  </div>
+
+  <!-- DELETAR -->
+  <div class="panel" id="panel-deletar">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#dc2626"></span> Deletar Cliente</div>
+      <p style="font-size:13px;color:#64748b;margin-bottom:16px">Atenção: esta ação é permanente e não pode ser desfeita.</p>
+      <div style="display:flex;gap:10px;align-items:flex-end">
+        <div class="field">
+          <label>ID do Cliente *</label>
+          <input id="d-id" type="number" placeholder="ex.: 1"/>
+        </div>
+        <button class="btn btn-red" onclick="deletar()">🗑️ Deletar</button>
+      </div>
+      <div class="erro-box" id="err-deletar"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const SERVLET = 'GerenciadorServlet';
+
+  // ── Navegação ──────────────────────────────────────────────────────────────
+
+  function showTab(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── Feedback visual ────────────────────────────────────────────────────────
+
+  function toast(msg, tipo) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = tipo + ' show';
+    setTimeout(() => el.className = tipo, 3000);
+  }
+
+  function erroBox(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = '⚠ ' + msg;
+    el.classList.add('visible');
+    setTimeout(() => el.classList.remove('visible'), 5000);
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── Cadastrar ──────────────────────────────────────────────────────────────
+
+  function cadastrar() {
+    const params = new URLSearchParams();
+    params.append('acao',     'cadastrar');
+    params.append('nome',     document.getElementById('c-nome').value);
+    params.append('cpf',      document.getElementById('c-cpf').value);
+    params.append('email',    document.getElementById('c-email').value);
+    params.append('tel',      document.getElementById('c-tel').value);
+    params.append('end',      document.getElementById('c-end').value);
+    params.append('dtnasc',   document.getElementById('c-dtnasc').value);
+    params.append('status',   document.getElementById('c-status').value);
+    params.append('sexo',     document.getElementById('c-sexo').value);
+    params.append('estcivil', document.getElementById('c-estcivil').value);
+
+    fetch(SERVLET, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params
+    })
+      .then(r => r.json())
+      .then(d => {
+        if (d.sucesso) {
+          toast('✔ Cliente cadastrado com sucesso!', 'ok');
+          document.getElementById('panel-cadastrar').querySelectorAll('input').forEach(i => i.value = '');
+          document.getElementById('panel-cadastrar').querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+        } else {
+          erroBox('err-cadastrar', d.mensagem);
+        }
+      })
+      .catch(() => erroBox('err-cadastrar', 'Erro de conexão com o servidor.'));
+  }
+
+  // ── Listar ─────────────────────────────────────────────────────────────────
+
+  function listar() {
+    fetch(SERVLET + '?acao=listar')
+      .then(r => r.json())
+      .then(clientes => {
+        const tbody = document.getElementById('tbody');
+        if (!clientes.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-table">Nenhum cliente cadastrado.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = clientes.map(c => `
+          <tr>
+            <td><strong>#${c.id}</strong></td>
+            <td>${esc(c.nome)}</td>
+            <td>${esc(c.cpf)}</td>
+            <td>${esc(c.email) || '<span style="color:#94a3b8">—</span>'}</td>
+            <td>${esc(c.tel)   || '<span style="color:#94a3b8">—</span>'}</td>
+            <td><span class="badge ${c.status === 'Ativo' ? 'badge-ativo' : 'badge-inativo'}">${esc(c.status)}</span></td>
+          </tr>`).join('');
+      })
+      .catch(() => erroBox('err-cadastrar', 'Erro ao carregar lista.'));
+  }
+
+  // ── Consultar por ID (aba Consultar) ───────────────────────────────────────
+
+  function consultarById() {
+    const id = document.getElementById('b-id').value;
+    if (!id) { erroBox('err-consultar', 'Informe um ID válido.'); return; }
+    document.getElementById('perfil-resultado').innerHTML = '';
+
+    fetch(SERVLET + '?acao=consultarById&id=' + id)
+      .then(r => r.json())
+      .then(c => {
+        if (c.sucesso === false) { erroBox('err-consultar', c.mensagem); return; }
+        const iniciais = (c.nome || '?').split(' ').slice(0,2).map(p => p[0]).join('').toUpperCase();
+        document.getElementById('perfil-resultado').innerHTML = `
+          <div style="margin-top:20px">
+            <div class="profile-header">
+              <div class="avatar">${iniciais}</div>
+              <div>
+                <div class="profile-name">${esc(c.nome)}</div>
+                <div class="profile-sub">ID #${c.id} · <span class="badge ${c.status === 'Ativo' ? 'badge-ativo' : 'badge-inativo'}">${esc(c.status)}</span></div>
+              </div>
+            </div>
+            <div class="profile-grid">
+              <div class="profile-field"><div class="lbl">CPF</div><div class="val">${esc(c.cpf) || '—'}</div></div>
+              <div class="profile-field"><div class="lbl">Data Nasc.</div><div class="val">${esc(c.dtnasc) || '—'}</div></div>
+              <div class="profile-field"><div class="lbl">E-mail</div><div class="val">${esc(c.email) || '—'}</div></div>
+              <div class="profile-field"><div class="lbl">Telefone</div><div class="val">${esc(c.tel) || '—'}</div></div>
+              <div class="profile-field"><div class="lbl">Sexo</div><div class="val">${esc(c.sexo) || '—'}</div></div>
+              <div class="profile-field"><div class="lbl">Estado Civil</div><div class="val">${esc(c.estcivil) || '—'}</div></div>
+              <div class="profile-field" style="grid-column:1/-1"><div class="lbl">Endereço</div><div class="val">${esc(c.end) || '—'}</div></div>
+            </div>
+          </div>`;
+      })
+      .catch(() => erroBox('err-consultar', 'Erro de conexão com o servidor.'));
+  }
+
+  // ── Atualizar — buscar dados para pré-preenchimento ────────────────────────
+
+  function buscarParaAtualizar() {
+    const id = document.getElementById('a-busca-id').value.trim();
+    if (!id) { erroBox('err-atualizar', 'Informe o ID do cliente que deseja atualizar.'); return; }
+
+    const btnBuscar = document.getElementById('btn-buscar-atualizar');
+    btnBuscar.disabled = true;
+    btnBuscar.textContent = '⏳ Buscando...';
+
+    fetch(SERVLET + '?acao=consultarById&id=' + id)
+      .then(r => r.json())
+      .then(c => {
+        btnBuscar.disabled = false;
+        btnBuscar.textContent = '🔍 Buscar';
+
+        if (c.sucesso === false) {
+          erroBox('err-atualizar', c.mensagem);
+          limparFormAtualizar(false); // limpa campos mas não limpa o ID de busca
+          return;
+        }
+
+        // Preenche o hidden ID (usado no POST)
+        document.getElementById('a-id').value    = c.id;
+
+        // Preenche os campos editáveis com os dados atuais do cliente
+        document.getElementById('a-nome').value  = c.nome    || '';
+        document.getElementById('a-email').value = c.email   || '';
+        document.getElementById('a-tel').value   = c.tel     || '';
+        document.getElementById('a-end').value   = c.end     || '';
+
+        // Seleciona o estado civil no <select>
+        setSelectValor('a-estcivil', c.estcivil);
+
+        // Habilita o botão de salvar e mostra banner
+        document.getElementById('btn-salvar-atualizar').disabled = false;
+        document.getElementById('banner-preenchido').classList.add('visible');
+      })
+      .catch(() => {
+        btnBuscar.disabled = false;
+        btnBuscar.textContent = '🔍 Buscar';
+        erroBox('err-atualizar', 'Erro de conexão com o servidor.');
+      });
+  }
+
+  /** Seleciona a option cujo texto corresponde ao valor informado */
+  function setSelectValor(selectId, valor) {
+    const sel = document.getElementById(selectId);
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === valor || sel.options[i].text === valor) {
+        sel.selectedIndex = i;
+        return;
+      }
+    }
+    sel.selectedIndex = 0; // "Selecione" se não encontrar
+  }
+
+  function limparFormAtualizar(limparBusca = true) {
+    if (limparBusca) document.getElementById('a-busca-id').value = '';
+    document.getElementById('a-id').value    = '';
+    document.getElementById('a-nome').value  = '';
+    document.getElementById('a-email').value = '';
+    document.getElementById('a-tel').value   = '';
+    document.getElementById('a-end').value   = '';
+    document.getElementById('a-estcivil').selectedIndex = 0;
+    document.getElementById('btn-salvar-atualizar').disabled = true;
+    document.getElementById('banner-preenchido').classList.remove('visible');
+  }
+
+  // ── Atualizar — enviar POST ────────────────────────────────────────────────
+
+  function atualizar() {
+    const id = document.getElementById('a-id').value;
+    if (!id) { erroBox('err-atualizar', 'Busque um cliente antes de salvar.'); return; }
+
+    const params = new URLSearchParams();
+    params.append('acao',     'atualizar');
+    params.append('id',       id);
+    params.append('nome',     document.getElementById('a-nome').value);
+    params.append('email',    document.getElementById('a-email').value);
+    params.append('tel',      document.getElementById('a-tel').value);
+    params.append('end',      document.getElementById('a-end').value);
+    params.append('estcivil', document.getElementById('a-estcivil').value);
+
+    fetch(SERVLET, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params
+    })
+      .then(r => r.json())
+      .then(d => {
+        if (d.sucesso) {
+          toast('✔ Cliente atualizado com sucesso!', 'ok');
+          limparFormAtualizar();
+        } else {
+          erroBox('err-atualizar', d.mensagem);
+        }
+      })
+      .catch(() => erroBox('err-atualizar', 'Erro de conexão com o servidor.'));
+  }
+
+  // ── Deletar ────────────────────────────────────────────────────────────────
+
+  function deletar() {
+    const id = document.getElementById('d-id').value;
+    if (!id) { erroBox('err-deletar', 'Informe o ID do cliente.'); return; }
+    if (!confirm('Confirmar exclusão permanente do cliente ID #' + id + '?')) return;
+
+    const params = new URLSearchParams();
+    params.append('acao', 'deletar');
+    params.append('id',   id);
+
+    fetch(SERVLET, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params
+    })
+      .then(r => r.json())
+      .then(d => {
+        if (d.sucesso) {
+          toast('🗑 Cliente deletado com sucesso!', 'ok');
+          document.getElementById('d-id').value = '';
+        } else {
+          erroBox('err-deletar', d.mensagem);
+        }
+      })
+      .catch(() => erroBox('err-deletar', 'Erro de conexão com o servidor.'));
+  }
+
+  // ── Máscara CPF ────────────────────────────────────────────────────────────
+
+  document.getElementById('c-cpf').addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '').slice(0, 11);
+    v = v.replace(/(\d{3})(\d)/, '$1.$2')
+         .replace(/(\d{3})(\d)/, '$1.$2')
+         .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    this.value = v;
+  });
+</script>
+</body>
+</html>
